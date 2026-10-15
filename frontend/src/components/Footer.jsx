@@ -1,5 +1,3 @@
-import React from 'react';
-
 // Reusable Footer Component
 function Footer({ onNavigate }) {
   return (

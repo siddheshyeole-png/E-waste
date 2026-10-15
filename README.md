@@ -12,11 +12,11 @@ EcoCycle provides a clean, responsive platform connecting citizens, pickup logis
 E-Waste-Collection/
 │
 ├── frontend/                     # React Frontend Application (Vite + React 19)
-│   ├── public/                   # Static icons & hero graphics
+│   ├── public/                   # Static logo & hero graphics
 │   ├── src/
 │   │   ├── components/           # Navbar, Footer, Button, StatusBadge
-│   │   ├── pages/                # Home, RequestPickup, MyRequests, Admin
-│   │   ├── App.jsx               # Root component with shared state & state-lifting handlers
+│   │   ├── pages/                # Home, RequestPickup, MyRequests, Admin, Login, Register
+│   │   ├── App.jsx               # Root component with state lifting & route guards
 │   │   ├── main.jsx              # React DOM entry point
 │   │   └── style.css             # Vanilla CSS design system
 │   ├── package.json
@@ -26,19 +26,24 @@ E-Waste-Collection/
 │   ├── config/
 │   │   └── db.js                 # MySQL database connection pool (mysql2/promise)
 │   ├── controllers/
+│   │   ├── authController.js     # Citizen register, login, JWT issuance
 │   │   └── requestController.js  # Controller: validates inputs & executes business logic
 │   ├── models/
+│   │   ├── userModel.js          # Model: user account SQL queries
 │   │   └── requestModel.js       # Model: parameterized SQL queries for collection_requests
 │   ├── middleware/
+│   │   ├── authMiddleware.js     # JWT verification & role authorization (requireRole)
 │   │   └── logger.js             # Custom HTTP request logger middleware
 │   ├── routes/
+│   │   ├── authRoutes.js         # Authentication endpoints (/api/auth)
 │   │   ├── pages.js              # Informational & category API routes
 │   │   └── requestRoutes.js      # REST API endpoints for collection requests
 │   ├── public/                   # Static file serving demonstration
-│   │   ├── info.txt
-│   │   └── test.html
+│   │   ├── dom-demo.html         # Imperative DOM manipulation practical demo
+│   │   └── test.html             # Static HTML serving test
 │   ├── app.js                    # Express application entry point & middleware pipeline
-│   ├── package.json              # Express, mysql2, dotenv, cors dependencies
+│   ├── package.json              # Express, mysql2, bcryptjs, jsonwebtoken, dotenv, cors
+│   ├── test_complete_auth_suite.js # Comprehensive 34-assertion test suite
 │   ├── .env                      # Environment variables (DB credentials - gitignored)
 │   └── .env.example              # Template environment configuration
 │
@@ -55,6 +60,7 @@ E-Waste-Collection/
 │
 ├── database/
 │   ├── e_waste.sql               # MySQL core schema & collection_requests seed data
+│   ├── migration_auth.sql        # Migration: users table, user_id foreign key & index
 │   └── php_users.sql             # MySQL schema for php_users authentication table
 │
 ├── php.bat                       # CLI wrapper for PHP built-in server

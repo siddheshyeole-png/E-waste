@@ -3,6 +3,15 @@ import StatusBadge from '../components/StatusBadge';
 import Button from '../components/Button';
 
 function Admin({ requests = [], onUpdateRequest, onDeleteRequest, onNavigate, currentUser }) {
+  // Search and filter state
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('ALL');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+
+  // Modal and toast state
+  const [selectedRequest, setSelectedRequest] = useState(null);
+  const [toastMessage, setToastMessage] = useState(null);
+
   // Access control guard: verify admin privileges
   if (!currentUser || currentUser.role !== 'admin') {
     return (
@@ -30,15 +39,6 @@ function Admin({ requests = [], onUpdateRequest, onDeleteRequest, onNavigate, cu
       </div>
     );
   }
-
-  // Search and filter state
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('ALL');
-  const [statusFilter, setStatusFilter] = useState('ALL');
-
-  // Modal and toast state
-  const [selectedRequest, setSelectedRequest] = useState(null);
-  const [toastMessage, setToastMessage] = useState(null);
 
   // Helper function to trigger a temporary toast message
   const showToast = (msg) => {

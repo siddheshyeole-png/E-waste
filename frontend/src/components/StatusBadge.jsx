@@ -1,5 +1,3 @@
-import React from 'react';
-
 // StatusBadge displays a color-coded indicator pill for request statuses
 function StatusBadge({ status }) {
   // Normalize status name for CSS class (e.g. "Pending" -> "pending")

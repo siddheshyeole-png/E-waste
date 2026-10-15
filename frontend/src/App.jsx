@@ -84,6 +84,20 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
 
+  // Logout handler
+  const handleLogout = useCallback(() => {
+    setAuthToken(null);
+    setCurrentUser(null);
+    setRequests([]);
+    localStorage.removeItem('ecocycle_token');
+    localStorage.removeItem('ecocycle_user');
+    localStorage.removeItem('ecocycle_current_page');
+    window.location.hash = 'home';
+    setCurrentPage('home');
+    setApiError('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   // 1. GET Requests: Load requests from MySQL via Express REST API with verified JWT
   const loadRequests = useCallback(async (tokenToUse = authToken) => {
     if (!tokenToUse) {
@@ -120,7 +134,7 @@ function App() {
     } finally {
       setLoading(false);
     }
-  }, [authToken]);
+  }, [authToken, handleLogout]);
 
   // Verify authentication on mount
   useEffect(() => {
@@ -149,7 +163,7 @@ function App() {
     };
 
     verifyAuth();
-  }, []);
+  }, [authToken, loadRequests, handleLogout]);
 
   // Smooth page navigation helper with route guards
   const handleNavigate = (page) => {
@@ -209,20 +223,6 @@ function App() {
     setCurrentPage(dest);
     localStorage.setItem('ecocycle_current_page', dest);
     window.location.hash = dest;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  // Logout handler
-  const handleLogout = () => {
-    setAuthToken(null);
-    setCurrentUser(null);
-    setRequests([]);
-    localStorage.removeItem('ecocycle_token');
-    localStorage.removeItem('ecocycle_user');
-    localStorage.removeItem('ecocycle_current_page');
-    window.location.hash = 'home';
-    setCurrentPage('home');
-    setApiError('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -370,7 +370,7 @@ function App() {
       {/* Main View: Conditionally rendered based on currentPage state */}
       <main className="main-content">
         {currentPage === 'home' && (
-          <Home onNavigate={handleNavigate} currentUser={currentUser} />
+          <Home onNavigate={handleNavigate} />
         )}
 
         {currentPage === 'login' && (

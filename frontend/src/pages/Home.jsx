@@ -1,4 +1,4 @@
-import React from 'react';
+import { Fragment } from 'react';
 import Button from '../components/Button';
 
 // Sample dataset for environmental statistics
@@ -438,7 +438,7 @@ function Home({ onNavigate }) {
             <div className="flow-timeline">
               <div className="flow-line"></div>
               {FLOW_STEPS.map((step, idx) => (
-                <React.Fragment key={idx}>
+                <Fragment key={idx}>
                   <div className="flow-step">
                     <div className="flow-icon-box">
                       <span className="material-symbols-outlined">{step.icon}</span>
@@ -450,7 +450,7 @@ function Home({ onNavigate }) {
                   {idx < FLOW_STEPS.length - 1 && (
                     <span className="material-symbols-outlined flow-arrow">chevron_right</span>
                   )}
-                </React.Fragment>
+                </Fragment>
               ))}
             </div>
           </div>

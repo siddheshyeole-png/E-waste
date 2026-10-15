@@ -454,23 +454,6 @@ button, input, select, textarea {
   gap: 14px;
 }
 
-.user-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: var(--radius-full);
-  background-color: var(--primary);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.user-avatar span {
-  font-size: 20px;
-}
-
 .mobile-menu-toggle {
   display: none;
   background: none;
@@ -619,11 +602,6 @@ button, input, select, textarea {
   color: var(--text-muted);
   flex-wrap: wrap;
   gap: 12px;
-}
-
-.academic-tag {
-  color: var(--secondary);
-  font-weight: 600;
 }
 
 /* 7. HOME PAGE STYLES (.home-page) */
@@ -1282,62 +1260,6 @@ button, input, select, textarea {
 
 .cta-btn-white:hover {
   background-color: #f8fafc !important;
-}
-
-/* ACADEMIC SHOWCASE FOOTNOTE (.academic-showcase-section) */
-.academic-showcase-section {
-  padding: 30px 0;
-}
-
-.showcase-card {
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  padding: 18px 24px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  box-shadow: var(--shadow-sm);
-}
-
-.showcase-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.showcase-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-md);
-  background-color: #eaedff;
-  color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.showcase-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--primary);
-  letter-spacing: 0.08em;
-  display: block;
-}
-
-.showcase-text {
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.showcase-tags {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
 }
 
 /* 8. REQUEST PICKUP PAGE (.request-pickup-page) */
