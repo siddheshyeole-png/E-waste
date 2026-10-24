@@ -1,5 +1,9 @@
 // backend/controllers/requestController.js
 // Controller: Handles collection request CRUD with strict role-based authorization
+//
+// Viva Tip: This controller implements Role-Based Access Control (RBAC).
+// It inspects req.user (which was attached by the authenticate middleware)
+// to decide whether to return all data (for admins) or only user-owned data (for citizens).
 
 const requestModel = require('../models/requestModel');
 
@@ -15,9 +19,11 @@ const getAllRequests = async (req, res) => {
     }
 
     let requests;
+    // Admin role receives the entire system request collection
     if (user.role === 'admin') {
       requests = await requestModel.getAllRequests();
     } else {
+      // Citizen receives only their own pickup requests
       requests = await requestModel.getRequestsByUserId(user.id);
     }
 
@@ -41,6 +47,7 @@ const getRequestById = async (req, res) => {
     }
 
     // Role check: Citizen can view ONLY their own request
+    // If user is not an admin AND the request does not belong to them, return 403 Forbidden
     if (user.role !== 'admin' && String(request.user_id) !== String(user.id)) {
       return res.status(403).json({
         error: 'Access denied: you do not have permission to view this request.'
@@ -70,7 +77,7 @@ const createRequest = async (req, res) => {
       time_slot
     } = req.body;
 
-    // Derived identity from authenticated JWT
+    // Derived identity from authenticated JWT to prevent spoofing
     const user_name = user?.role === 'citizen' ? user.name : (req.body.user_name || user?.name);
     const email = user?.role === 'citizen' ? user.email : (req.body.email || user?.email);
     const user_id = user?.role === 'citizen' ? user.id : null;
@@ -92,7 +99,7 @@ const createRequest = async (req, res) => {
       });
     }
 
-    // Validate phone number format (10 digits)
+    // Validate phone number format (exactly 10 digits)
     const digitsOnly = String(phone).replace(/\D/g, '');
     if (digitsOnly.length !== 10) {
       return res.status(400).json({
@@ -146,7 +153,7 @@ const updateRequest = async (req, res) => {
 
     // Citizen authorization & business rules
     if (user.role !== 'admin') {
-      // Must be owner
+      // Must be owner of the request
       if (String(existing.user_id) !== String(user.id)) {
         return res.status(403).json({
           error: 'Access denied: you do not have permission to modify this request.'
@@ -172,7 +179,7 @@ const updateRequest = async (req, res) => {
       return res.status(200).json(updated);
     }
 
-    // Administrator Update flow
+    // Administrator Update flow: Update details and transition status
     const updatedData = {
       user_name: req.body.user_name || existing.user_name,
       email: req.body.email || existing.email,
@@ -207,7 +214,7 @@ const deleteRequest = async (req, res) => {
     const { id } = req.params;
     const user = req.user;
 
-    // Server-side role check
+    // Server-side role check: only admins are authorized to permanently delete
     if (user.role !== 'admin') {
       return res.status(403).json({
         error: 'Access forbidden: only administrators can delete pickup records.'
@@ -236,3 +243,4 @@ module.exports = {
   updateRequest,
   deleteRequest
 };
+

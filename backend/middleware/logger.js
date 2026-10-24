@@ -1,5 +1,9 @@
 // backend/middleware/logger.js
 // Custom logging middleware to track incoming HTTP requests
+//
+// Viva Tip: This is an application-level middleware mounted in app.js via app.use(logger).
+// For every incoming HTTP request, it logs the current time, method (GET, POST, etc.),
+// and URL path to the console, making it easy to monitor and debug API traffic during testing.
 
 const logger = (req, res, next) => {
   // Format current timestamp as YYYY-MM-DD HH:MM:SS
@@ -22,3 +26,4 @@ const logger = (req, res, next) => {
 };
 
 module.exports = logger;
+

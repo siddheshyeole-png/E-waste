@@ -1,3 +1,10 @@
+// frontend/src/pages/Admin.jsx
+// Administrator Operations Console: Central e-waste logistics management and status transitions
+//
+// Viva Tip: Admin.jsx provides role-restricted operational oversight.
+// It verifies that currentUser.role === 'admin' before rendering data, computes dynamic
+// summary metrics, allows filtering across multiple dimensions, and enables updating pickup statuses.
+
 import React, { useState } from 'react';
 import StatusBadge from '../components/StatusBadge';
 import Button from '../components/Button';
@@ -12,10 +19,11 @@ function Admin({ requests = [], onUpdateRequest, onDeleteRequest, onNavigate, cu
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Access control guard: verify admin privileges
+  // Access control guard: verify admin privileges before rendering sensitive operations
   if (!currentUser || currentUser.role !== 'admin') {
     return (
       <div className="page-wrapper">
+
         <div className="section-container" style={{ maxWidth: '600px', margin: '4rem auto', textAlign: 'center' }}>
           <div className="form-card" style={{ padding: '3rem 2rem' }}>
             <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem auto' }}>

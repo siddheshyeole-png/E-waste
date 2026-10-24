@@ -1,9 +1,15 @@
+// frontend/src/components/Footer.jsx
 // Reusable Footer Component
+//
+// Viva Tip: Footer is a stateless presentational component.
+// It receives onNavigate as a prop from App.jsx so footer buttons can
+// trigger view changes without triggering full browser page reloads.
+
 function Footer({ onNavigate }) {
   return (
     <footer className="footer">
       <div className="footer-container">
-        {/* Main Footer Grid */}
+        {/* Main Footer Grid: Brand description, quick navigation, e-waste guidelines, and contact info */}
         <div className="footer-grid">
           {/* Column 1: Brand & About */}
           <div className="footer-col">
@@ -21,7 +27,7 @@ function Footer({ onNavigate }) {
             </div>
           </div>
 
-          {/* Column 2: Quick Links */}
+          {/* Column 2: Quick Links (invokes onNavigate prop to switch views) */}
           <div className="footer-col">
             <h4 className="footer-heading">Quick Navigation</h4>
             <ul className="footer-links">
@@ -60,7 +66,7 @@ function Footer({ onNavigate }) {
             </ul>
           </div>
 
-          {/* Column 4: Support & Facility */}
+          {/* Column 4: Support & Facility Details */}
           <div className="footer-col">
             <h4 className="footer-heading">Support & Facility</h4>
             <p className="footer-contact-item">
@@ -85,3 +91,4 @@ function Footer({ onNavigate }) {
 }
 
 export default Footer;
+

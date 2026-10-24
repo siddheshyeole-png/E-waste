@@ -1,11 +1,17 @@
 // backend/controllers/authController.js
 // Authentication Controller: Handles Citizen registration, Citizen/Admin login, and JWT generation
+//
+// Viva Tip: In MVC, Controllers contain the application business logic.
+// They receive the HTTP request (req), validate incoming inputs, invoke the model to
+// query the database, and send an appropriate HTTP response (res) with status codes.
 
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const userModel = require('../models/userModel');
 
 // Helper to generate signed JWT tokens
+// Viva Tip: The token packages user details (id, name, email, role) into an encoded string
+// digitally signed with JWT_SECRET so the frontend can prove identity on future requests.
 const generateToken = (payload) => {
   return jwt.sign(payload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRES_IN || '24h'
@@ -13,11 +19,12 @@ const generateToken = (payload) => {
 };
 
 // 1. Citizen Registration
+// Handles new user account creation with server-side validation and password hashing
 const register = async (req, res) => {
   try {
     const { name, email, password, role } = req.body;
 
-    // A. Input Presence Validation
+    // A. Input Presence Validation: Ensure required fields are not empty
     if (!name || !email || !password) {
       return res.status(400).json({
         error: 'Full Name, Email, and Password are all required.'
@@ -28,6 +35,7 @@ const register = async (req, res) => {
     const trimmedEmail = String(email).toLowerCase().trim();
 
     // B. Security: Reject any attempt to self-assign administrator role
+    // Admin accounts cannot be created via public registration
     if (role && role.toLowerCase() === 'admin') {
       return res.status(403).json({
         error: 'Public administrator registration is prohibited.'
@@ -41,7 +49,7 @@ const register = async (req, res) => {
       });
     }
 
-    // D. Validation: Email format
+    // D. Validation: Email format check using regular expression
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(trimmedEmail)) {
       return res.status(400).json({
@@ -49,7 +57,7 @@ const register = async (req, res) => {
       });
     }
 
-    // E. Validation: Password length
+    // E. Validation: Minimum password length for basic security
     if (String(password).length < 6) {
       return res.status(400).json({
         error: 'Password must be at least 6 characters long.'
@@ -64,7 +72,7 @@ const register = async (req, res) => {
       });
     }
 
-    // G. Check for existing citizen email
+    // G. Check for existing citizen email to prevent duplicate accounts
     const existing = await userModel.findUserByEmail(trimmedEmail);
     if (existing) {
       return res.status(400).json({
@@ -72,10 +80,12 @@ const register = async (req, res) => {
       });
     }
 
-    // H. Hash password with bcrypt salt rounds = 10
+    // H. Hash password with bcrypt (salt rounds = 10)
+    // Viva Tip: Plain text passwords are NEVER stored in the database.
+    // bcrypt adds a random salt and hashes the password before saving.
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // I. Insert citizen record
+    // I. Insert citizen record into MySQL
     const newUser = await userModel.createUser({
       name: trimmedName,
       email: trimmedEmail,
@@ -83,7 +93,7 @@ const register = async (req, res) => {
       role: 'citizen'
     });
 
-    // J. Generate JWT token
+    // J. Generate JWT token so the user is immediately logged in upon registration
     const token = generateToken({
       id: newUser.id,
       name: newUser.name,
@@ -91,6 +101,7 @@ const register = async (req, res) => {
       role: 'citizen'
     });
 
+    // HTTP 201 Created: Return token and user profile (excluding password)
     res.status(201).json({
       message: 'Citizen account registered successfully',
       token,
@@ -108,6 +119,7 @@ const register = async (req, res) => {
 };
 
 // 2. Citizen / Administrator Login
+// Authenticates credentials and returns a signed JWT session token
 const login = async (req, res) => {
   try {
     const { email, password, loginType } = req.body;
@@ -123,6 +135,7 @@ const login = async (req, res) => {
     const adminPassword = process.env.ADMIN_PASSWORD || '';
 
     // A. Check Administrator Authentication (Environment-variable configured)
+    // If the entered email matches ADMIN_EMAIL from .env, verify against ADMIN_PASSWORD
     if (adminEmail && trimmedEmail === adminEmail) {
       // Validate administrator password
       if (password === adminPassword) {
@@ -167,7 +180,7 @@ const login = async (req, res) => {
       });
     }
 
-    // Compare supplied password with stored bcrypt hash
+    // Compare supplied password with stored bcrypt hash using bcrypt.compare
     const isPasswordMatch = await bcrypt.compare(password, citizen.password);
 
     if (!isPasswordMatch) {
@@ -201,6 +214,7 @@ const login = async (req, res) => {
 };
 
 // 3. Current Authenticated User Info (GET /api/auth/me)
+// Returns current user details from req.user (populated by authenticate middleware)
 const getMe = (req, res) => {
   if (!req.user) {
     return res.status(401).json({ error: 'Not authenticated' });
@@ -216,3 +230,4 @@ module.exports = {
   login,
   getMe
 };
+

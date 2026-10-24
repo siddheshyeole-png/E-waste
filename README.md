@@ -38,34 +38,19 @@ E-Waste-Collection/
 │   │   ├── authRoutes.js         # Authentication endpoints (/api/auth)
 │   │   ├── pages.js              # Informational & category API routes
 │   │   └── requestRoutes.js      # REST API endpoints for collection requests
-│   ├── public/                   # Static file serving demonstration
-│   │   ├── dom-demo.html         # Imperative DOM manipulation practical demo
-│   │   └── test.html             # Static HTML serving test
+│   ├── public/                   # Static directory (served via express.static)
 │   ├── app.js                    # Express application entry point & middleware pipeline
 │   ├── package.json              # Express, mysql2, bcryptjs, jsonwebtoken, dotenv, cors
-│   ├── test_complete_auth_suite.js # Comprehensive 34-assertion test suite
+│   ├── test_complete_auth_suite.js # Comprehensive test suite for auth, CRUD & security
 │   ├── .env                      # Environment variables (DB credentials - gitignored)
 │   └── .env.example              # Template environment configuration
 │
-├── php/                          # PHP + MySQL Integration Module (Academic Practical)
-│   ├── config/
-│   │   └── db.php                # MySQLi database connection object
-│   ├── register.php              # Citizen registration with password_hash()
-│   ├── login.php                 # User login with password_verify() & sessions
-│   ├── dashboard.php             # Protected citizen dashboard (SELECT requests)
-│   ├── pickup.php                # E-waste pickup booking form (INSERT request)
-│   ├── logout.php                # Session termination & cleanup
-│   ├── style.css                 # Clean CSS matching EcoCycle design tokens
-│   └── README.md                 # PHP module documentation & viva guide
-│
 ├── database/
 │   ├── e_waste.sql               # MySQL core schema & collection_requests seed data
-│   ├── migration_auth.sql        # Migration: users table, user_id foreign key & index
-│   └── php_users.sql             # MySQL schema for php_users authentication table
+│   └── migration_auth.sql        # Migration: users table, user_id foreign key & index
 │
-├── php.bat                       # CLI wrapper for PHP built-in server
-├── start_php.bat                 # One-click startup script for PHP server (Port 8000)
 ├── .gitignore                    # Git ignore file protecting .env and node_modules
+├── VIVA_GUIDE.md                 # Complete WTL examination master guide
 └── README.md                     # Project overview and viva documentation
 ```
 
@@ -187,8 +172,6 @@ E-Waste backend server running on port 5000
 - `GET http://localhost:5000/` — Welcome message JSON
 - `GET http://localhost:5000/api/about` — Project information JSON
 - `GET http://localhost:5000/api/categories` — E-Waste categories JSON
-- `GET http://localhost:5000/info.txt` — Static text resource
-- `GET http://localhost:5000/test.html` — Static HTML test page
 - `GET http://localhost:5000/non-existent-url` — Triggers custom 404 JSON response
 
 ---
@@ -268,66 +251,16 @@ MySQL Database (collection_requests)
 
 ---
 
-## 🐘 PHP + MySQL Module (Academic Practical Demonstration)
-
-A dedicated, lightweight PHP module demonstrating classic Web Technologies concepts: server-side form handling, stateful sessions, bcrypt password encryption, and MySQLi database transactions on the shared `e_waste_db` database.
-
-### Architectural Flow:
-
-```text
-PHP Register (register.php)
-       ↓  Stores password_hash() in php_users
-PHP Login (login.php)
-       ↓  Validates via password_verify()
-PHP Session (session_start())
-       ↓  Sets $_SESSION["user_id"] and $_SESSION["user_name"]
-PHP Dashboard (dashboard.php)
-       ↓  Queries logged-in user requests (SELECT WHERE email = ?)
-PHP Pickup Form (pickup.php)
-       ↓  Binds session info and inserts (INSERT INTO collection_requests)
-MySQL Database (e_waste_db)
-```
-
-### Key Integration Points:
-- **Shared Relational Storage:** Both the Node.js/Express backend and the PHP module connect to the exact same MySQL database catalog (`e_waste_db`). Requests booked through `php/pickup.php` immediately appear in both the PHP citizen dashboard and the React Admin portal.
-- **MySQLi Driver:** Uses PHP's native `MySQLi` extension with prepared statements (`prepare()`, `bind_param()`, `execute()`).
-- **Form Data Retrieval:** Uses the superglobal `$_POST` array for form submissions.
-- **Session State:** Uses PHP sessions (`session_start()`, `$_SESSION`) to persist logged-in user identity across HTTP requests.
-- **Password Security:** Uses PHP's `password_hash()` (Bcrypt) and `password_verify()`. No plain-text passwords are ever stored.
-
-### Running the PHP Module:
-
-Run the one-click startup script or use the PHP CLI:
-```bash
-# Option A: One-click script
-start_php.bat
-
-# Option B: Built-in PHP server command
-php -S localhost:8000
-```
-Then visit:
-- **Register:** `http://localhost:8000/php/register.php`
-- **Login:** `http://localhost:8000/php/login.php`
-- **Dashboard:** `http://localhost:8000/php/dashboard.php`
-- **Pickup Form:** `http://localhost:8000/php/pickup.php`
-
----
-
 ## 🎓 Complete Web Technologies Viva Q&A Reference Guide
 
 | Viva Question | Concise Academic Answer |
 | :--- | :--- |
-| **1. What is PHP?** | PHP (Hypertext Preprocessor) is an open-source, server-side scripting language designed for web development. It executes on the server, interacts with databases, and outputs dynamic HTML to the client browser. |
-| **2. What is MySQLi?** | MySQLi ("MySQL Improved") is a relational database driver extension in PHP that supports both procedural and object-oriented interfaces, prepared statements, and enhanced security over the deprecated original MySQL extension. |
-| **3. What is `$_POST`?** | A PHP superglobal associative array used to collect values submitted from an HTML `<form method="POST">`. Unlike `$_GET`, values sent via `$_POST` are included in the HTTP request body and not visible in the browser address bar. |
-| **4. What is a PHP session?** | A server-side mechanism that preserves user state (like login identity) across multiple page requests. It issues a unique session cookie (`PHPSESSID`) to the client while storing associated data in `$_SESSION` on the server until destroyed. |
-| **5. Why use `password_hash()`?** | It produces a secure, irreversible one-way cryptographic hash using strong modern algorithms (like Bcrypt) with automatically generated random salts, protecting passwords against dictionary and rainbow-table attacks. |
-| **6. Why use `password_verify()`?** | It verifies whether a supplied plain-text password matches a stored cryptographic hash without decrypting or exposing the underlying password string. |
-| **7. What is a prepared statement?** | A database feature where the SQL query template is compiled on the database server first with `?` placeholders, and actual parameter values are transmitted separately. |
-| **8. What is SQL injection?** | A code-injection vulnerability where malicious SQL commands are inserted into user-input fields. Using prepared statements eliminates SQL injection by treating all placeholder inputs purely as literal data, never executable SQL code. |
-| **9. Why use `AUTO_INCREMENT`?** | Automatically assigns a unique sequential primary key integer (1, 2, 3...) to newly inserted records without requiring application code to track or generate unique ID values manually. |
-| **10. Why does PHP use the same database as Node.js?** | In real-world enterprise architectures, multiple backend microservices or administrative modules share a single relational database for data consistency, integrity, and unified reporting. |
-| **11. Difference between Node.js and PHP in this project?** | Node.js + Express acts as a headless, asynchronous REST API serving JSON payloads to a modern Single Page Application (React). PHP renders complete, dynamic server-side HTML pages with traditional form redirects and sessions. |
-| **12. Why was PHP not used for the entire application?** | Modern web systems benefit from a decoupled architecture: an interactive client-side Single Page Application (React) for fluid user experiences, complemented by specialized server-side modules (Node/PHP) where appropriate. |
-| **13. What is server-side validation?** | Validation logic executed on the server before database processing. It verifies data types, formats, required fields, and business rules independently of the client. |
-| **14. Why is browser validation alone insufficient?** | Client-side validation can easily be bypassed, disabled in developer tools, or circumvented using tools like Postman or curl. Server-side validation guarantees data integrity and security. |
+| **1. What is the architecture of this project?** | A decoupled client-server architecture. The frontend is a React Single Page Application (SPA) built with Vite. The backend is a Node.js + Express REST API following MVC, connected to a MySQL relational database. |
+| **2. How is authentication implemented?** | Stateless JSON Web Tokens (JWT). When a user registers or logs in, the server returns a signed token. The client stores it in `localStorage` and includes it in the `Authorization: Bearer <token>` header for subsequent requests. |
+| **3. How are passwords secured?** | Passwords are never stored in plain text. We hash them using `bcryptjs` with 10 salt rounds before database insertion. Bcrypt uses one-way cryptographic hashing that resists brute-force and rainbow table attacks. |
+| **4. What is a prepared statement?** | A database feature where the SQL query template is compiled on the database server first with `?` placeholders, and actual parameter values are transmitted separately. |
+| **5. What is SQL injection?** | A code-injection vulnerability where malicious SQL commands are inserted into user-input fields. Using prepared statements eliminates SQL injection by treating all placeholder inputs purely as literal data, never executable SQL code. |
+| **6. Why use `AUTO_INCREMENT`?** | Automatically assigns a unique sequential primary key integer (1, 2, 3...) to newly inserted records without requiring application code to track or generate unique ID values manually. |
+| **7. What is server-side validation?** | Validation logic executed on the server before database processing. It verifies data types, formats, required fields, and business rules independently of the client. |
+| **8. Why is browser validation alone insufficient?** | Client-side validation can easily be bypassed, disabled in developer tools, or circumvented using tools like Postman or curl. Server-side validation guarantees data integrity and security. |
+| **9. What is State Lifting in React?** | Lifting shared state to the closest common parent component (`App.jsx`) so child components (`Navbar`, `RequestPickup`, `MyRequests`, `Admin`) can synchronize without prop-drilling or stale state. |

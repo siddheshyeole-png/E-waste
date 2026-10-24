@@ -1,5 +1,9 @@
 // backend/app.js
 // Main entry point for the E-Waste Collection & Recycling Management System backend
+//
+// Viva Tip: app.js is the backbone of the backend. It initializes Express, configures
+// essential middleware (CORS, body parsing, logging), mounts modular API route handlers,
+// handles 404/500 errors, verifies MySQL connection, and starts the HTTP server.
 
 // 1. Load environment variables from .env file
 const path = require('path');
@@ -19,6 +23,8 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // 4. Configure CORS to allow requests from the React frontend across local development ports
+// Viva Tip: CORS (Cross-Origin Resource Sharing) is needed because the React app (port 5173)
+// runs on a different port than this Express server (port 5000). Without CORS, browsers block API calls.
 app.use(cors({
   origin: [
     /^http:\/\/localhost(:\d+)?$/,
@@ -42,6 +48,8 @@ app.use(logger);
 app.use(express.static(path.join(__dirname, 'public')));
 
 // 8. Mount REST API Routes
+// Viva Tip: Middleware in Express executes in the exact order it is declared.
+// Specific API routes must be registered before the 404 handler.
 // Mount authentication routes under /api/auth
 app.use('/api/auth', authRoutes);
 
@@ -60,7 +68,8 @@ app.use((req, res, next) => {
 });
 
 // 10. Global Error-handling middleware
-// Catches any unhandled errors thrown in route handlers and returns HTTP 500
+// Viva Tip: In Express, a function with 4 parameters (err, req, res, next) is recognized
+// as an error handler. It catches unhandled errors and returns HTTP 500 without crashing the server.
 app.use((err, req, res, next) => {
   console.error("Unhandled Error:", err.message);
   res.status(500).json({
@@ -70,6 +79,8 @@ app.use((err, req, res, next) => {
 });
 
 // 11. Test MySQL Database Connection on server startup
+// Viva Tip: Borrows a temporary connection from the pool and immediately releases it back.
+// If MySQL is down, an error message is printed in the terminal right at launch.
 async function testDbConnection() {
   try {
     const connection = await db.getConnection();
@@ -86,3 +97,4 @@ testDbConnection();
 app.listen(PORT, () => {
   console.log(`E-Waste backend server running on port ${PORT}`);
 });
+

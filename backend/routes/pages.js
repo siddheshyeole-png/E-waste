@@ -1,17 +1,21 @@
 // backend/routes/pages.js
 // Express Router to define application and informational API routes
+//
+// Viva Tip: These endpoints provide public metadata and health checks.
+// res.json() automatically converts JavaScript objects into JSON format
+// and sets the 'Content-Type: application/json' header.
 
 const express = require('express');
 const router = express.Router();
 
-// Root route: Welcome message
+// Root route: API health check and welcome message
 router.get('/', (req, res) => {
   res.json({
     message: "Welcome to E-Waste Collection API"
   });
 });
 
-// About route: Basic project information
+// About route: Basic project metadata (title, description, academic details)
 router.get('/api/about', (req, res) => {
   res.json({
     name: "EcoCycle",
@@ -24,6 +28,7 @@ router.get('/api/about', (req, res) => {
 });
 
 // Categories route: Standard e-waste categories list
+// Returns an array of supported categories (e.g., Laptops, Mobile Phones)
 router.get('/api/categories', (req, res) => {
   // Hardcoded categories list (will connect to database in future REST API stage)
   const categories = [
@@ -41,3 +46,4 @@ router.get('/api/categories', (req, res) => {
 });
 
 module.exports = router;
+

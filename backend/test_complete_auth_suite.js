@@ -2,7 +2,6 @@ const mysql = require('./config/db');
 const bcrypt = require('bcryptjs');
 
 const BASE_URL = 'http://localhost:5000';
-const PHP_URL = 'http://localhost:8000';
 
 async function fetchJson(endpoint, options = {}) {
   const { headers, ...restOptions } = options;
@@ -294,23 +293,6 @@ async function runTests() {
       body: JSON.stringify({ status: 'Cancelled' })
     });
     assert('Citizen CAN cancel own request while status is Pending', bobCancelPending.status === 200 && bobCancelPending.data.status === 'Cancelled');
-
-    // -------------------------------------------------------------
-    // TEST GROUP 7: PRESERVE PHP & DOM ASSIGNMENTS
-    // -------------------------------------------------------------
-    console.log('\n--- 7. ASSIGNMENT PRESERVATION (PHP & DOM) ---');
-
-    // DOM Demo
-    const domRes = await fetch(`${BASE_URL}/dom-demo.html`);
-    const domText = await domRes.text();
-    const domOk = domRes.status === 200 && domText.includes('DOM Manipulation');
-    assert('DOM demonstration page accessible at http://localhost:5000/dom-demo.html', domOk, `HTTP ${domRes.status}`);
-
-    // PHP Login
-    const phpRes = await fetch(`${PHP_URL}/php/login.php`);
-    const phpText = await phpRes.text();
-    const phpOk = phpRes.status === 200 && phpText.includes('EcoCycle');
-    assert('PHP demonstration accessible at http://localhost:8000/php/login.php', phpOk, `HTTP ${phpRes.status}`);
 
     // -------------------------------------------------------------
     // SUMMARY

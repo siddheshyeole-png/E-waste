@@ -1,3 +1,10 @@
+// frontend/src/App.jsx
+// Root Application Component: Coordinates navigation, global authentication state, and REST API calls
+//
+// Viva Tip: App.jsx acts as the central hub of the frontend.
+// It manages top-level React state (currentPage, currentUser, requests)
+// and conditionally renders page components without requiring external router libraries.
+
 import React, { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -8,11 +15,12 @@ import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Register from './pages/Register';
 
-// REST API Base URLs
+// REST API Base URLs pointing to the Express backend
 const API_URL = 'http://localhost:5000/api/requests';
 const AUTH_URL = 'http://localhost:5000/api/auth';
 
 // Helper function to normalize API response data into the format expected by UI components
+// Adapts database field names (e.g., user_name, item_name) to standardized UI property names
 const formatRequestFromApi = (item) => {
   if (!item) return item;
 
@@ -49,6 +57,7 @@ const formatRequestFromApi = (item) => {
 
 function App() {
   // Navigation state: 'home' | 'request-pickup' | 'my-requests' | 'admin' | 'login' | 'register'
+  // Viva Tip: State-based routing: changing currentPage re-renders the component with the active page.
   // Persisted across page refreshes via window.location.hash and localStorage
   const [currentPage, setCurrentPage] = useState(() => {
     const hash = window.location.hash.replace('#', '');
@@ -63,11 +72,12 @@ function App() {
     return 'home';
   });
 
-  // Authentication State
+  // Authentication State: Stores JWT token string from localStorage
   const [authToken, setAuthToken] = useState(() => {
     return localStorage.getItem('ecocycle_token') || null;
   });
 
+  // Current User State: Stores authenticated user object (id, name, email, role)
   const [currentUser, setCurrentUser] = useState(() => {
     try {
       const stored = localStorage.getItem('ecocycle_user');
@@ -78,13 +88,15 @@ function App() {
   });
 
   // Shared requests list in state (State Lifting allows sharing between pages)
+  // Viva Tip: State Lifting: Keeping the requests array in App allows both MyRequests
+  // and Admin components to receive and reflect the latest data via props.
   const [requests, setRequests] = useState([]);
 
-  // Loading and API Error states
+  // Loading and API Error states for asynchronous network feedback
   const [loading, setLoading] = useState(false);
   const [apiError, setApiError] = useState('');
 
-  // Logout handler
+  // Logout handler: Clears credentials from React state and browser localStorage
   const handleLogout = useCallback(() => {
     setAuthToken(null);
     setCurrentUser(null);
@@ -115,7 +127,7 @@ function App() {
       });
 
       if (response.status === 401 || response.status === 403) {
-        // Token invalid or expired
+        // Token invalid or expired: log out to reset session
         handleLogout();
         throw new Error('Your session has expired. Please sign in again.');
       }
@@ -137,6 +149,7 @@ function App() {
   }, [authToken, handleLogout]);
 
   // Verify authentication on mount
+  // Viva Tip: useEffect with [authToken] runs on initial component mount to validate stored token
   useEffect(() => {
     const verifyAuth = async () => {
       if (!authToken) return;
@@ -166,6 +179,7 @@ function App() {
   }, [authToken, loadRequests, handleLogout]);
 
   // Smooth page navigation helper with route guards
+  // Viva Tip: Client-side Route Guard: Prevents unauthorized users from visiting protected views
   const handleNavigate = (page) => {
     // Route Guard: 'my-requests' requires authentication
     if (page === 'my-requests' && !currentUser) {
@@ -209,7 +223,7 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  // Login handler
+  // Login handler: Called when login or registration completes successfully
   const handleLoginSuccess = async (user, token) => {
     setAuthToken(token);
     setCurrentUser(user);
@@ -368,6 +382,7 @@ function App() {
       )}
 
       {/* Main View: Conditionally rendered based on currentPage state */}
+      {/* Viva Tip: Conditional Rendering in JSX: Only the page matching currentPage is mounted into the DOM */}
       <main className="main-content">
         {currentPage === 'home' && (
           <Home onNavigate={handleNavigate} />
@@ -422,3 +437,4 @@ function App() {
 }
 
 export default App;
+

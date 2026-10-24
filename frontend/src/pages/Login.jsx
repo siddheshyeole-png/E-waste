@@ -1,19 +1,30 @@
+// frontend/src/pages/Login.jsx
+// Login Page Component: Handles user authentication for both Citizens and Administrators
+//
+// Viva Tip: Demonstrates controlled React form inputs, client-side validation,
+// asynchronous fetch() requests to the backend REST API, and session initialization.
+
 import React, { useState } from 'react';
 import Button from '../components/Button';
 
 const AUTH_URL = 'http://localhost:5000/api/auth';
 
 function Login({ onLoginSuccess, onNavigate }) {
-  // Mode toggle: 'citizen' or 'admin'
+  // Mode toggle: 'citizen' or 'admin' portal view
   const [authRole, setAuthRole] = useState('citizen');
+  // Controlled form state storing input values
   const [formData, setFormData] = useState({
     email: '',
     password: ''
   });
+  // Validation errors object mapping field names to error messages
   const [errors, setErrors] = useState({});
+  // Loading state to disable submit button during active network request
   const [loading, setLoading] = useState(false);
+  // Server error message returned by Express backend
   const [serverError, setServerError] = useState('');
 
+  // Updates formData state on keystroke and clears field error as user types
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -23,6 +34,7 @@ function Login({ onLoginSuccess, onNavigate }) {
     }
   };
 
+  // Client-side validation: Checks required email format and password length
   const validate = () => {
     const newErrors = {};
     if (!formData.email.trim()) {
@@ -41,6 +53,7 @@ function Login({ onLoginSuccess, onNavigate }) {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Submits credentials to the Express backend via fetch()
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -49,6 +62,7 @@ function Login({ onLoginSuccess, onNavigate }) {
     setServerError('');
 
     try {
+      // POST request to Express backend /api/auth/login
       const response = await fetch(`${AUTH_URL}/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,6 +79,7 @@ function Login({ onLoginSuccess, onNavigate }) {
       }
 
       // Check if user role matches the tab they selected, or allow login and set role smoothly
+      // onLoginSuccess updates App.jsx state with user and JWT token
       onLoginSuccess(data.user, data.token);
     } catch (err) {
       setServerError(err.message || 'Login failed. Please verify credentials.');
@@ -72,6 +87,7 @@ function Login({ onLoginSuccess, onNavigate }) {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="page-wrapper auth-page">

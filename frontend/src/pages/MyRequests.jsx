@@ -1,3 +1,11 @@
+// frontend/src/pages/MyRequests.jsx
+// Citizen Dashboard Component: Allows citizens to track personal pickup requests, view statuses, and cancel pending pickups
+//
+// Viva Tip: MyRequests.jsx demonstrates functional JavaScript array methods:
+// - Array.prototype.filter() for real-time status filtering and search across multiple fields
+// - Array.prototype.find() to highlight active in-transit scheduled pickups
+// - Conditional rendering to toggle between empty state and populated tables/cards.
+
 import React, { useState } from 'react';
 import StatusBadge from '../components/StatusBadge';
 import Button from '../components/Button';
@@ -9,16 +17,17 @@ function MyRequests({ requests = [], onNavigate, onCancelRequest, currentUser })
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [showEmptyDemo, setShowEmptyDemo] = useState(false);
 
-  // TASK 4 & TASK 5: Filter requests by status and multi-field search (Request ID, Item, Category, City)
-  // Uses Array.prototype.filter() with simple conditions
+  // Filter requests by status and multi-field search (Request ID, Item, Category, City)
+  // Uses Array.prototype.filter() with combined boolean conditions
   const filteredRequests = requests.filter((req) => {
     // If the demo empty button is toggled, intentionally simulate an empty list
     if (showEmptyDemo) return false;
 
-    // Task 5: Status Filter Match (handles All, Pending, Approved, Scheduled, Collected, Recycled, Cancelled)
+    // Status Filter Match (handles All, Pending, Approved, Scheduled, Collected, Recycled, Cancelled)
     const matchesStatus =
       activeFilter === 'all' ||
       req.status.toLowerCase() === activeFilter.toLowerCase();
+
 
     // Task 4: Search Match (by Request ID, E-Waste Item, Category, City)
     const q = searchQuery.toLowerCase().trim();

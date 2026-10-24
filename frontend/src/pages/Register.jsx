@@ -1,19 +1,31 @@
+// frontend/src/pages/Register.jsx
+// Register Page Component: Handles citizen self-registration
+//
+// Viva Tip: Register.jsx provides public registration for the Citizen role.
+// It performs client-side validation (including matching password confirmation)
+// before submitting a POST request to /api/auth/register, then auto-authenticates the user.
+
 import React, { useState } from 'react';
 import Button from '../components/Button';
 
 const AUTH_URL = 'http://localhost:5000/api/auth';
 
 function Register({ onLoginSuccess, onNavigate }) {
+  // Controlled form state storing registration inputs
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     confirmPassword: ''
   });
+  // Validation errors mapping
   const [errors, setErrors] = useState({});
+  // Loading state during asynchronous submission
   const [loading, setLoading] = useState(false);
+  // Server error message (e.g. duplicate email error from backend)
   const [serverError, setServerError] = useState('');
 
+  // Updates form state and clears errors dynamically
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -23,6 +35,7 @@ function Register({ onLoginSuccess, onNavigate }) {
     }
   };
 
+  // Client-side form validation: Name regex, email format, password length, and password match
   const validate = () => {
     const newErrors = {};
 
@@ -44,6 +57,7 @@ function Register({ onLoginSuccess, onNavigate }) {
       newErrors.password = 'Password must be at least 6 characters.';
     }
 
+    // Confirm password validation
     if (!formData.confirmPassword) {
       newErrors.confirmPassword = 'Please confirm your password.';
     } else if (formData.password !== formData.confirmPassword) {
@@ -54,6 +68,7 @@ function Register({ onLoginSuccess, onNavigate }) {
     return Object.keys(newErrors).length === 0;
   };
 
+  // Submits registration details to /api/auth/register
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!validate()) return;
@@ -78,7 +93,7 @@ function Register({ onLoginSuccess, onNavigate }) {
         throw new Error(data.error || 'Registration failed. Email may already be in use.');
       }
 
-      // Auto-authenticate citizen on successful registration
+      // Auto-authenticate citizen on successful registration using returned token
       onLoginSuccess(data.user, data.token);
     } catch (err) {
       setServerError(err.message || 'Unable to register citizen account.');
@@ -86,6 +101,7 @@ function Register({ onLoginSuccess, onNavigate }) {
       setLoading(false);
     }
   };
+
 
   return (
     <div className="page-wrapper auth-page">

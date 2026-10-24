@@ -1,19 +1,29 @@
+// frontend/src/components/Navbar.jsx
+// Reusable Top Navigation Bar with Authentication and Role-Based Controls
+//
+// Viva Tip: Navbar demonstrates React Props and Conditional Rendering.
+// It receives the current user and active page from App.jsx, then conditionally
+// displays links (e.g. Admin Console for admins, My Requests for citizens).
+
 import React, { useState } from 'react';
 
-// Reusable Top Navigation Bar with Authentication and Role-Based Controls
 function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
+  // Local state to toggle the mobile hamburger dropdown menu
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  // Navigation click handler: invokes parent onNavigate and closes mobile drawer
   const handleNavClick = (page) => {
     onNavigate(page);
     setMobileMenuOpen(false);
   };
 
+  // Logout click handler: closes menu and invokes parent onLogout
   const handleLogoutClick = () => {
     setMobileMenuOpen(false);
     if (onLogout) onLogout();
   };
 
+  // Helper boolean flags for role-based conditional rendering
   const isCitizen = currentUser && currentUser.role === 'citizen';
   const isAdmin = currentUser && currentUser.role === 'admin';
 
@@ -38,7 +48,7 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
             Home
           </button>
 
-          {/* Citizen & Public Links */}
+          {/* Citizen & Public Links: Request Pickup */}
           {(!currentUser || isCitizen) && (
             <button
               className={`nav-link ${currentPage === 'request-pickup' ? 'active' : ''}`}
@@ -48,6 +58,7 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
             </button>
           )}
 
+          {/* Citizen-only Link: My Requests dashboard */}
           {isCitizen && (
             <button
               className={`nav-link ${currentPage === 'my-requests' ? 'active' : ''}`}
@@ -57,7 +68,7 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
             </button>
           )}
 
-          {/* Admin Link */}
+          {/* Admin-only Link: Admin Console */}
           {isAdmin && (
             <button
               className={`nav-link nav-admin ${currentPage === 'admin' ? 'active' : ''}`}
@@ -68,7 +79,7 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
             </button>
           )}
 
-          {/* Unauthenticated Links */}
+          {/* Unauthenticated Links: Login & Register */}
           {!currentUser && (
             <>
               <button
@@ -87,11 +98,11 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
           )}
         </nav>
 
-        {/* Right Action Area */}
+        {/* Right Action Area: User Badge or Sign In Buttons */}
         <div className="navbar-actions">
           {currentUser ? (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              {/* User Badge */}
+              {/* User Badge: Displays user name and role pill */}
               <div
                 style={{
                   display: 'flex',
@@ -244,3 +255,4 @@ function Navbar({ currentPage, onNavigate, currentUser, onLogout }) {
 }
 
 export default Navbar;
+

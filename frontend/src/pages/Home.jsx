@@ -1,7 +1,15 @@
+// frontend/src/pages/Home.jsx
+// Landing Page Component: Displays awareness metrics, workflow steps, categories, and call-to-actions
+//
+// Viva Tip: Home.jsx is a data-driven landing page.
+// It stores structured datasets (STATS, STEPS, CATEGORIES, BENEFITS) in JavaScript arrays
+// and renders them dynamically using Array.prototype.map(), keeping JSX clean and modular.
+
 import { Fragment } from 'react';
 import Button from '../components/Button';
 
 // Sample dataset for environmental statistics
+// Rendered dynamically using .map() in the Statistics section
 const STATS = [
   {
     id: 1,
@@ -12,6 +20,7 @@ const STATS = [
     meta: 'EPA Metric',
     icon: 'scale'
   },
+
   {
     id: 2,
     title: 'Hardware Units',

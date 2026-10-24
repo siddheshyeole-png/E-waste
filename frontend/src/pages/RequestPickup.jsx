@@ -1,8 +1,16 @@
+// frontend/src/pages/RequestPickup.jsx
+// Request Pickup Page Component: Comprehensive multi-field e-waste collection booking form
+//
+// Viva Tip: RequestPickup.jsx showcases complex form handling in React.
+// It manages controlled inputs, pre-fills authenticated citizen details via useEffect,
+// enforces 12 strict client-side validation checks (e.g. 10-digit phone, future date check),
+// maps data into backend format, and invokes onAddRequest() to save to MySQL.
+
 import React, { useState, useEffect } from 'react';
 import Button from '../components/Button';
 
 function RequestPickup({ onNavigate, onAddRequest, currentUser }) {
-  // 1. Form state to store user input
+  // 1. Controlled form state to store user input
   const [formData, setFormData] = useState({
     fullName: currentUser?.name || '',
     email: currentUser?.email || '',
@@ -21,7 +29,7 @@ function RequestPickup({ onNavigate, onAddRequest, currentUser }) {
     agreement: false
   });
 
-  // Sync user info if currentUser changes or logs in
+  // Pre-fill user contact info if currentUser is authenticated or logs in
   useEffect(() => {
     if (currentUser) {
       setFormData((prev) => ({
@@ -37,6 +45,7 @@ function RequestPickup({ onNavigate, onAddRequest, currentUser }) {
 
   // 3. State to store the ID of successfully submitted request
   const [submittedId, setSubmittedId] = useState(null);
+
 
   // 4. State to store submission failure error message
   const [submitError, setSubmitError] = useState('');
@@ -255,8 +264,14 @@ function RequestPickup({ onNavigate, onAddRequest, currentUser }) {
       // Show native popup confirmation dialog
       alert(`✅ Pickup Request Submitted Successfully!\n\nTracking ID: #${created.id}\nStatus: Pending\nItem: ${requestPayload.item_name}\nPickup Date: ${requestPayload.pickup_date}\nTime Slot: ${requestPayload.time_slot}\n\nYour collection request has been recorded in the database.`);
 
-      // Refresh the page
-      window.location.reload();
+      // Reset form fields for next booking
+      handleReset();
+      setIsSubmitting(false);
+
+      // Display the celebratory modal popup directly via React state without full page reload
+      setSuccessModalData(submissionInfo);
+      setSubmittedId(created.id);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
       console.error('Submission failed:', err);
       setIsSubmitting(false);
