@@ -265,4 +265,5 @@ MySQL Database (collection_requests)
 | **8. Why is browser validation alone insufficient?** | Client-side validation can easily be bypassed, disabled in developer tools, or circumvented using tools like Postman or curl. Server-side validation guarantees data integrity and security. |
 | **9. What is State Lifting in React?** | Lifting shared state to the closest common parent component (`App.jsx`) so child components (`Navbar`, `RequestPickup`, `MyRequests`, `Admin`) can synchronize without prop-drilling or stale state. |
 #   E - W a s t e - C o l l e c t i o n - P l a t f o r m  
+ #   E - W a s t e - C o l l e c t i o n - P l a t f o r m  
  
