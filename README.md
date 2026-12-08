@@ -1,269 +1,514 @@
-# E-Waste Collection & Recycling Management System (EcoCycle)
+# EcoCycle - E-Waste Collection & Recycling Management System
 
-A Web Technologies academic project developed for Computer Engineering practicals and viva examinations.
+EcoCycle is a full-stack web application that makes electronic-waste pickup requests easy to submit and manage. Citizens can create and track requests, cancel pending pickups, and sign in securely. Administrators can view all requests, update their status, and remove records.
 
-EcoCycle provides a clean, responsive platform connecting citizens, pickup logistics agents, and recycling facilities to ensure verified, responsible disposal of electronic waste.
+The project uses a React and Vite frontend, an Express REST API backend, and a MySQL database. It is suitable for a Web Technologies or Computer Engineering academic practical and viva.
 
 ---
 
-## 📁 Project Directory Structure
+## Project Objectives
+
+- Provide a simple platform for citizens to schedule e-waste collection.
+- Store request and user information in a persistent MySQL database.
+- Use authentication and role-based authorization.
+- Separate citizen and administrator responsibilities.
+- Demonstrate REST API, MVC, SQL, React state management, and CRUD concepts.
+- Encourage responsible handling and recycling of electronic waste.
+
+---
+
+## Key Features
+
+### Citizen Features
+
+- Citizen account registration and login.
+- JWT-based authenticated sessions.
+- E-waste pickup request form with validation.
+- Pickup ownership linked to the authenticated citizen.
+- View only the citizen's own requests.
+- Cancel a request only while it is in `Pending` status.
+- Success and error feedback in the browser.
+
+### Administrator Features
+
+- Administrator login through environment-configured credentials.
+- View all pickup requests.
+- Search and filter requests.
+- Update request details and status.
+- Track pending, scheduled, and recycled records.
+- Permanently delete requests.
+
+### Supported Request Lifecycle
 
 ```text
-E-Waste-Collection/
-│
-├── frontend/                     # React Frontend Application (Vite + React 19)
-│   ├── public/                   # Static logo & hero graphics
-│   ├── src/
-│   │   ├── components/           # Navbar, Footer, Button, StatusBadge
-│   │   ├── pages/                # Home, RequestPickup, MyRequests, Admin, Login, Register
-│   │   ├── App.jsx               # Root component with state lifting & route guards
-│   │   ├── main.jsx              # React DOM entry point
-│   │   └── style.css             # Vanilla CSS design system
-│   ├── package.json
-│   └── vite.config.js
-│
-├── backend/                      # Node.js + Express.js Backend Foundation
-│   ├── config/
-│   │   └── db.js                 # MySQL database connection pool (mysql2/promise)
-│   ├── controllers/
-│   │   ├── authController.js     # Citizen register, login, JWT issuance
-│   │   └── requestController.js  # Controller: validates inputs & executes business logic
-│   ├── models/
-│   │   ├── userModel.js          # Model: user account SQL queries
-│   │   └── requestModel.js       # Model: parameterized SQL queries for collection_requests
-│   ├── middleware/
-│   │   ├── authMiddleware.js     # JWT verification & role authorization (requireRole)
-│   │   └── logger.js             # Custom HTTP request logger middleware
-│   ├── routes/
-│   │   ├── authRoutes.js         # Authentication endpoints (/api/auth)
-│   │   ├── pages.js              # Informational & category API routes
-│   │   └── requestRoutes.js      # REST API endpoints for collection requests
-│   ├── public/                   # Static directory (served via express.static)
-│   ├── app.js                    # Express application entry point & middleware pipeline
-│   ├── package.json              # Express, mysql2, bcryptjs, jsonwebtoken, dotenv, cors
-│   ├── test_complete_auth_suite.js # Comprehensive test suite for auth, CRUD & security
-│   ├── .env                      # Environment variables (DB credentials - gitignored)
-│   └── .env.example              # Template environment configuration
-│
-├── database/
-│   ├── e_waste.sql               # MySQL core schema & collection_requests seed data
-│   └── migration_auth.sql        # Migration: users table, user_id foreign key & index
-│
-├── .gitignore                    # Git ignore file protecting .env and node_modules
-├── VIVA_GUIDE.md                 # Complete WTL examination master guide
-└── README.md                     # Project overview and viva documentation
+Pending -> Approved/Scheduled -> Recycled
+                 |
+                 +-> Cancelled
 ```
+
+The statuses used by the application include `Pending`, `Scheduled`, `Recycled`, and `Cancelled`. The administrator controller also permits other string statuses if supplied.
 
 ---
 
-## 🏗️ Architectural Pattern
+## Technology Stack
 
-The backend strictly follows the **Modular MVC (Routes → Controllers → Models → Database)** design pattern:
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, JavaScript, Vite 8, Vanilla CSS |
+| Backend | Node.js, Express.js 4 |
+| Database | MySQL |
+| Database driver | `mysql2/promise` |
+| Authentication | JSON Web Tokens (`jsonwebtoken`) |
+| Password security | `bcryptjs` |
+| Environment configuration | `dotenv` |
+| Cross-origin communication | `cors` |
+
+---
+
+## Architecture
+
+EcoCycle uses a decoupled client-server architecture.
 
 ```text
-Frontend (Client Application)
-       ↓  HTTP Requests (JSON)
-REST API (/api/requests)
-       ↓
-Express Routes (requestRoutes.js)
-       ↓
-Controllers (requestController.js)   ← Input validation, status codes, business logic
-       ↓
-Models (requestModel.js)             ← Parameterized SQL queries with '?'
-       ↓
-MySQL Database (collection_requests) ← Persistent storage
+React Frontend
+      |
+      | HTTP/JSON + Authorization: Bearer <JWT>
+      v
+Express REST API
+      |
+      | Routes -> Middleware -> Controllers -> Models
+      v
+MySQL Database
+```
+
+### Backend MVC Pattern
+
+```text
+requestRoutes/authRoutes
+          |
+          v
+ authenticate middleware / requireAdmin middleware
+          |
+          v
+ requestController / authController
+          |
+          v
+ requestModel / userModel
+          |
+          v
+ MySQL connection pool
+```
+
+- **Routes** map HTTP methods and URL paths to controller actions.
+- **Middleware** verifies JWT tokens and administrator permissions.
+- **Controllers** validate input and apply role-based business rules.
+- **Models** execute parameterized SQL queries.
+- **Database** persists users and pickup requests.
+
+---
+
+## Project Structure
+
+```text
+E-waste/
+|-- backend/
+|   |-- config/
+|   |   `-- db.js                 # MySQL connection pool
+|   |-- controllers/
+|   |   |-- authController.js     # Registration, login, and profile
+|   |   `-- requestController.js  # Pickup request business logic
+|   |-- middleware/
+|   |   |-- authMiddleware.js     # JWT and role authorization
+|   |   `-- logger.js             # HTTP request logger
+|   |-- models/
+|   |   |-- userModel.js          # User database operations
+|   |   `-- requestModel.js       # Pickup database operations
+|   |-- routes/
+|   |   |-- authRoutes.js         # /api/auth routes
+|   |   |-- pages.js              # Public information routes
+|   |   `-- requestRoutes.js      # /api/requests routes
+|   |-- public/
+|   |-- app.js                    # Express entry point
+|   |-- test_complete_auth_suite.js
+|   |-- .env.example
+|   `-- package.json
+|-- frontend/
+|   |-- public/
+|   |-- src/
+|   |   |-- components/
+|   |   |-- pages/
+|   |   |-- App.jsx
+|   |   |-- main.jsx
+|   |   `-- style.css
+|   |-- index.html
+|   `-- package.json
+|-- database/
+|   |-- e_waste.sql
+|   `-- migration_auth.sql
+|-- EcoCycle_Project_Report.md
+|-- EcoCycle_Project_Report.docx
+|-- MYSQL_COMMANDS_VIVA.md
+|-- VIVA_GUIDE.md
+|-- README.md
+`-- .gitignore
 ```
 
 ---
 
-## 🌐 REST API and CRUD Operations
+## Database Schema
 
-The **REST API** allows client applications (such as React, mobile apps, or Postman) to communicate with the backend using standard HTTP verbs:
-- **`GET`**: Retrieves existing records from the database.
-- **`POST`**: Creates a new record in the database.
-- **`PUT`**: Updates an existing record identified by its ID.
-- **`DELETE`**: Removes an existing record from the database.
+### Database
 
-### API Endpoints Reference Table
+The SQL scripts create and use `e_waste_db`.
 
-| Method | Endpoint | Purpose | Request Body | Success Status |
-| :--- | :--- | :--- | :--- | :---: |
-| **`GET`** | `/api/requests` | Retrieve all collection requests | *None* | `200 OK` |
-| **`GET`** | `/api/requests/:id` | Retrieve a single request by ID | *None* | `200 OK` |
-| **`POST`** | `/api/requests` | Create a new collection request | JSON payload (all required fields) | `201 Created` |
-| **`PUT`** | `/api/requests/:id` | Update an existing request by ID | JSON payload (fields to update) | `200 OK` |
-| **`DELETE`**| `/api/requests/:id` | Delete a request by ID | *None* | `200 OK` |
+### `users`
 
-### Architectural Roles:
-1. **Express Router (`requestRoutes.js`):** Declares endpoint paths and maps HTTP verbs to corresponding controller functions.
-2. **Controllers (`requestController.js`):** Extracts request parameters/body, performs validation, calls model functions, and sends HTTP responses (200, 201, 400, 404, 500).
-3. **Models (`requestModel.js`):** Contains raw SQL queries using `mysql2/promise` and connection pooling.
-4. **MySQL Database:** Provides persistent, relational ACID-compliant data storage.
-5. **Parameterized Queries (`?`):** Values are escaped by the driver, protecting the application against SQL injection attacks.
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | Unique user ID |
+| `name` | `VARCHAR(100) NOT NULL` | Citizen name |
+| `email` | `VARCHAR(100) NOT NULL UNIQUE` | Login email |
+| `password` | `VARCHAR(255) NOT NULL` | bcrypt password hash |
+| `role` | `VARCHAR(20) NOT NULL DEFAULT 'citizen'` | Citizen or administrator |
+| `created_at` | `TIMESTAMP` | Account creation time |
+
+### `collection_requests`
+
+| Column | Type | Description |
+|---|---|---|
+| `id` | `INT AUTO_INCREMENT PRIMARY KEY` | Unique pickup request ID |
+| `user_id` | `INT NULL` | Owner citizen ID |
+| `user_name` | `VARCHAR(100) NOT NULL` | Citizen name |
+| `email` | `VARCHAR(100) NOT NULL` | Citizen email |
+| `phone` | `VARCHAR(15) NOT NULL` | 10-digit mobile number |
+| `category` | `VARCHAR(50) NOT NULL` | E-waste category |
+| `item_name` | `VARCHAR(100) NOT NULL` | Device or item name |
+| `quantity` | `INT NOT NULL DEFAULT 1` | Number of units |
+| `address` | `TEXT NOT NULL` | Pickup address |
+| `city` | `VARCHAR(50) NOT NULL` | Pickup city |
+| `pickup_date` | `DATE NOT NULL` | Preferred pickup date |
+| `time_slot` | `VARCHAR(50) NOT NULL` | Preferred pickup period |
+| `status` | `VARCHAR(20) NOT NULL DEFAULT 'Pending'` | Request lifecycle status |
+| `created_at` | `TIMESTAMP` | Submission timestamp |
+
+The authentication migration also creates an index on `collection_requests.user_id` for faster citizen request queries.
 
 ---
 
-## 🗄️ Database Setup (MySQL)
+## Installation and Setup
 
-### Step 1: Import the SQL Script
+### Requirements
 
-You can import the database script via MySQL Command Line or MySQL Workbench:
+- Node.js and npm
+- MySQL Server 8 or compatible
+- A modern browser
 
-**Using MySQL CLI:**
-```bash
-mysql -u root -p < database/e_waste.sql
+### 1. Install the project
+
+```powershell
+cd D:\E-waste
 ```
-*(Enter your MySQL root password when prompted)*
 
-### Step 2: Database Schema (`collection_requests` Table)
+Install backend dependencies:
 
-| Column Name | Data Type | Attributes | Description |
-| :--- | :--- | :--- | :--- |
-| `id` | `INT` | `AUTO_INCREMENT PRIMARY KEY` | Unique request identifier |
-| `user_name` | `VARCHAR(100)` | `NOT NULL` | Citizen's full name |
-| `email` | `VARCHAR(100)` | `NOT NULL` | Citizen's email address |
-| `phone` | `VARCHAR(15)` | `NOT NULL` | 10-digit mobile number |
-| `category` | `VARCHAR(50)` | `NOT NULL` | E-waste category (Laptops, Phones, etc.) |
-| `item_name` | `VARCHAR(100)` | `NOT NULL` | Device model / item name |
-| `quantity` | `INT` | `NOT NULL DEFAULT 1` | Number of items |
-| `address` | `TEXT` | `NOT NULL` | Detailed pickup address |
-| `city` | `VARCHAR(50)` | `NOT NULL` | City name |
-| `pickup_date` | `DATE` | `NOT NULL` | Scheduled date for pickup |
-| `time_slot` | `VARCHAR(50)` | `NOT NULL` | Preferred time slot |
-| `status` | `VARCHAR(20)` | `NOT NULL DEFAULT 'Pending'` | Status (`Pending`, `Scheduled`, `Recycled`) |
-| `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` | Automatic submission timestamp |
+```powershell
+cd backend
+npm install
+```
 
----
+Install frontend dependencies:
 
-## 🚀 How to Run the Applications
+```powershell
+cd ..\frontend
+npm install
+```
 
-### 1. Configure Backend Environment
+### 2. Create the database
 
-In `backend/.env`, set your local MySQL credentials:
+Open MySQL Workbench or the MySQL CLI and run:
+
+```sql
+SOURCE D:/E-waste/database/e_waste.sql;
+SOURCE D:/E-waste/database/migration_auth.sql;
+```
+
+The first script creates `e_waste_db`, creates `collection_requests`, and inserts sample records. The second script creates `users` and adds `user_id` to existing requests.
+
+Using the MySQL CLI:
+
+```powershell
+mysql -u root -p
+source D:/E-waste/database/e_waste.sql
+source D:/E-waste/database/migration_auth.sql
+```
+
+### 3. Configure environment variables
+
+Copy the template:
+
+```powershell
+copy .env.example .env
+```
+
+Run this command from `backend` or use `backend/.env.example` directly. Configure `backend/.env`:
+
 ```env
 DB_HOST=localhost
 DB_USER=root
-DB_PASSWORD=your_actual_mysql_password
+DB_PASSWORD=your_mysql_password
 DB_NAME=e_waste_db
 PORT=5000
+
+JWT_SECRET=use_a_long_random_secret
+JWT_EXPIRES_IN=24h
+
+ADMIN_EMAIL=admin@ecocycle.org
+ADMIN_PASSWORD=use_a_secure_admin_password
 ```
 
-### 2. Running the Backend Server (Node.js + Express)
+Do not commit `.env`. It is excluded by `.gitignore`.
 
-Open a terminal and navigate to the `backend` directory:
-```bash
-cd backend
-npm install
+### 4. Start the backend
+
+```powershell
+cd D:\E-waste\backend
 npm start
 ```
-The Express backend server will start on **`http://localhost:5000`**.
-On startup, it will test and log:
+
+Expected startup output:
+
 ```text
 MySQL database connected successfully
 E-Waste backend server running on port 5000
 ```
 
-#### Available Backend Endpoints:
-- `GET http://localhost:5000/api/requests` — All collection requests
-- `GET http://localhost:5000/api/requests/:id` — Single request
-- `POST http://localhost:5000/api/requests` — Create new request
-- `PUT http://localhost:5000/api/requests/:id` — Update request
-- `DELETE http://localhost:5000/api/requests/:id` — Delete request
-- `GET http://localhost:5000/` — Welcome message JSON
-- `GET http://localhost:5000/api/about` — Project information JSON
-- `GET http://localhost:5000/api/categories` — E-Waste categories JSON
-- `GET http://localhost:5000/non-existent-url` — Triggers custom 404 JSON response
+The backend runs at `http://localhost:5000`.
 
----
+### 5. Start the frontend
 
-### 3. Running the Frontend Application (React + Vite)
+Open a second terminal:
 
-Open a second terminal and navigate to the `frontend` directory:
-```bash
-cd frontend
-npm install
+```powershell
+cd D:\E-waste\frontend
 npm run dev
 ```
-The React frontend will start on **`http://127.0.0.1:5173`**.
+
+Open the Vite URL shown in the terminal, usually `http://localhost:5173`.
 
 ---
 
-## 🎓 Viva & Practical Examination Q&A Guide
+## Administrator Setup
 
-| Question / Concept | Answer / Explanation |
-| :--- | :--- |
-| **What is `mysql2`?** | `mysql2` is a high-performance MySQL driver for Node.js. It supports modern JavaScript features such as Promises and async/await (`mysql2/promise`) as well as prepared statements. |
-| **Why is `mysql2` used instead of an ORM?** | For academic practicals and fundamentals, direct SQL queries with `mysql2` are transparent, lightweight, and allow students to demonstrate a clear grasp of standard SQL rather than hiding behind ORMs like Sequelize or Prisma. |
-| **What is a Connection Pool?** | Instead of creating a new database connection for every incoming user request (which causes high latency and memory overhead), a connection pool maintains a cache of reusable database connections. Requests borrow a connection, execute the query, and release it back to the pool. |
-| **What does `DB_HOST` mean?** | The hostname or IP address where the MySQL database server is running (e.g., `localhost` or `127.0.0.1` for local development). |
-| **What does `DB_USER` mean?** | The MySQL username authorized to access the database (commonly `root` for local environments). |
-| **What does `DB_PASSWORD` mean?** | The secret password assigned to the MySQL user account. |
-| **What does `DB_NAME` mean?** | The specific database catalog (`e_waste_db`) to store and query tables. |
-| **Why store credentials in `.env`?** | Hardcoding database passwords in source code exposes credentials in version control (e.g., GitHub). Using `.env` keeps sensitive configuration local and separate from code. |
-| **Why add `.env` to `.gitignore`?** | Adding `.env` to `.gitignore` ensures Git will ignore the file and prevent it from ever being committed or pushed to public or remote repositories. |
-| **What is `PRIMARY KEY`?** | A column or set of columns that uniquely identifies each row in a database table. It must be unique and cannot contain NULL values. |
-| **What is `AUTO_INCREMENT`?** | An attribute that automatically generates a unique sequential integer (1, 2, 3...) for new records when no value is provided during INSERT. |
-| **What does `DEFAULT 'Pending'` mean?** | If an `INSERT` statement does not specify a `status` value, MySQL will automatically set it to `'Pending'`. |
-| **What does `CURRENT_TIMESTAMP` mean?** | Automatically assigns the server's current date and time to the `created_at` column when a new record is inserted. |
-| **How do Parameterized Queries protect against SQL Injection?** | Parameterized queries separate the SQL command code from user-supplied input data. Values passed in `?` placeholders are treated purely as literal values, never as executable SQL code. |
-| **What is `fetch()`?** | The browser's native JavaScript API for making asynchronous network requests, returning a Promise that resolves with the `Response` object. |
-| **Why use `JSON.stringify()` and `response.json()`?** | `JSON.stringify()` converts JavaScript objects into a JSON string to transmit across HTTP. `response.json()` parses an incoming JSON response string back into a JavaScript object. |
-| **What is CORS and why is it needed?** | Cross-Origin Resource Sharing is a browser security mechanism that blocks web pages running on one origin (`http://localhost:5173`) from making requests to a different origin (`http://localhost:5000`) unless the backend explicitly grants permission using headers. |
+The administrator account is not stored in the `users` table. It is validated against `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env`.
+
+1. Set the administrator email and password in `.env`.
+2. Restart the backend after changing `.env`.
+3. Open the login page.
+4. Select **Admin Access**.
+5. Enter the configured administrator credentials.
+
+Public registration always creates a citizen account and prevents public administrator-role assignment.
 
 ---
 
-## 🔄 React Frontend + REST API Integration
+## REST API Reference
 
-The React frontend communicates directly with the Express REST API using the browser's native `fetch()` API and JSON:
+All request routes, except public authentication and informational routes, require:
 
-```text
-React (Client Application)
-       ↓  fetch() HTTP Requests with JSON
-REST API (/api/requests)
-       ↓
-Express Routes (requestRoutes.js)
-       ↓
-Controllers (requestController.js)
-       ↓
-Models (requestModel.js)
-       ↓
-MySQL Database (collection_requests)
+```http
+Authorization: Bearer <jwt-token>
 ```
 
-### Key Integration Concepts:
-- **`fetch()` API:** The native browser method used to perform asynchronous HTTP network requests (`GET`, `POST`, `PUT`, `DELETE`).
-- **JSON Formatting:** `JSON.stringify()` serializes JavaScript objects into JSON format for outgoing request bodies, while `response.json()` parses incoming JSON strings back into JavaScript objects.
-- **Persistent State:** React state (`requests`) in `App.jsx` stores data retrieved from MySQL rather than volatile in-memory mock records.
-- **`useEffect()` Lifecycle Hook:** Automatically triggers `loadRequests()` when the React application initially mounts in the browser.
-- **`POST`:** Transmits newly submitted pickup requests to `/api/requests`, generating a persistent database record.
-- **`PUT`:** Allows Admins to update request status (`Approved`, `Scheduled`, `Recycled`) in MySQL.
-- **`DELETE`:** Removes a request from MySQL and synchronizes the React view immediately.
-- **ACID Database Persistence:** Unlike local storage or state variables, MySQL provides persistent, relational storage across server restarts and page refreshes.
+### Public Routes
 
-### Frontend Action to REST API Mapping
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | API health/welcome message |
+| `GET` | `/api/about` | Project metadata |
+| `GET` | `/api/categories` | Supported e-waste categories |
+| `POST` | `/api/auth/register` | Register a citizen |
+| `POST` | `/api/auth/login` | Citizen or administrator login |
 
-| User / Admin Action | HTTP Method | REST API Endpoint | Payload Data | State Update |
-| :--- | :---: | :--- | :--- | :--- |
-| **Load Requests on Startup** | `GET` | `/api/requests` | *None* | `setRequests(data)` |
-| **Submit Pickup Request** | `POST` | `/api/requests` | Form Data (JSON) | `setRequests([newRequest, ...prev])` |
-| **Approve / Schedule / Complete**| `PUT` | `/api/requests/:id` | `{ status: newStatus }` | `setRequests(prev.map(...))` |
-| **Delete Request** | `DELETE`| `/api/requests/:id` | *None* | `setRequests(prev.filter(...))` |
+### Authenticated Profile
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/api/auth/me` | Return authenticated user details |
+
+### Pickup Request Routes
+
+| Method | Endpoint | Authorization | Description |
+|---|---|---|---|
+| `GET` | `/api/requests` | Citizen/Admin | Admin: all requests; citizen: own requests |
+| `GET` | `/api/requests/:id` | Citizen/Admin | Get a request with ownership enforcement |
+| `POST` | `/api/requests` | Citizen/Admin | Create a pickup request |
+| `PUT` | `/api/requests/:id` | Citizen/Admin | Citizen may cancel; admin may update |
+| `DELETE` | `/api/requests/:id` | Admin only | Permanently delete a request |
+
+### Registration Example
+
+```json
+{
+  "name": "Ananya Sharma",
+  "email": "ananya@example.com",
+  "password": "strongPassword123"
+}
+```
+
+### Pickup Request Example
+
+```json
+{
+  "phone": "9876543210",
+  "category": "Laptops",
+  "item_name": "Dell Inspiron 15",
+  "quantity": 1,
+  "address": "Flat 402, Green Woods",
+  "city": "Pune",
+  "pickup_date": "2026-12-15",
+  "time_slot": "Morning (9:00 AM - 12:00 PM)"
+}
+```
+
+Citizen identity fields are derived from the verified JWT. `user_name` and `email` supplied in the request body are not used to override an authenticated citizen identity.
 
 ---
 
-## 🎓 Complete Web Technologies Viva Q&A Reference Guide
+## Frontend Pages
 
-| Viva Question | Concise Academic Answer |
-| :--- | :--- |
-| **1. What is the architecture of this project?** | A decoupled client-server architecture. The frontend is a React Single Page Application (SPA) built with Vite. The backend is a Node.js + Express REST API following MVC, connected to a MySQL relational database. |
-| **2. How is authentication implemented?** | Stateless JSON Web Tokens (JWT). When a user registers or logs in, the server returns a signed token. The client stores it in `localStorage` and includes it in the `Authorization: Bearer <token>` header for subsequent requests. |
-| **3. How are passwords secured?** | Passwords are never stored in plain text. We hash them using `bcryptjs` with 10 salt rounds before database insertion. Bcrypt uses one-way cryptographic hashing that resists brute-force and rainbow table attacks. |
-| **4. What is a prepared statement?** | A database feature where the SQL query template is compiled on the database server first with `?` placeholders, and actual parameter values are transmitted separately. |
-| **5. What is SQL injection?** | A code-injection vulnerability where malicious SQL commands are inserted into user-input fields. Using prepared statements eliminates SQL injection by treating all placeholder inputs purely as literal data, never executable SQL code. |
-| **6. Why use `AUTO_INCREMENT`?** | Automatically assigns a unique sequential primary key integer (1, 2, 3...) to newly inserted records without requiring application code to track or generate unique ID values manually. |
-| **7. What is server-side validation?** | Validation logic executed on the server before database processing. It verifies data types, formats, required fields, and business rules independently of the client. |
-| **8. Why is browser validation alone insufficient?** | Client-side validation can easily be bypassed, disabled in developer tools, or circumvented using tools like Postman or curl. Server-side validation guarantees data integrity and security. |
-| **9. What is State Lifting in React?** | Lifting shared state to the closest common parent component (`App.jsx`) so child components (`Navbar`, `RequestPickup`, `MyRequests`, `Admin`) can synchronize without prop-drilling or stale state. |
-#   E - W a s t e - C o l l e c t i o n - P l a t f o r m  
- #   E - W a s t e - C o l l e c t i o n - P l a t f o r m  
- 
+| Page | Route Hash | Access |
+|---|---|---|
+| Home | `#home` | Public |
+| Register | `#register` | Public, redirects logged-in users |
+| Login | `#login` | Public, redirects logged-in users |
+| Request Pickup | `#request-pickup` | Authenticated citizen or administrator |
+| My Requests | `#my-requests` | Authenticated citizen |
+| Admin Console | `#admin` | Administrator only |
+
+The frontend uses state-based navigation rather than a separate router package. Navigation and authentication state are persisted in browser `localStorage`; the submitted-request success state uses `sessionStorage`.
+
+---
+
+## Security and Validation
+
+- Passwords are hashed using bcrypt with 10 salt rounds.
+- JWTs are signed with `JWT_SECRET` and verified on protected routes.
+- Public self-registration cannot create an administrator account.
+- SQL values are passed through `?` placeholders and prepared statements.
+- Citizens are restricted to records where `user_id` matches their JWT identity.
+- Citizens cannot change another citizen's request.
+- Only pending citizen requests can be cancelled.
+- Permanent deletion is restricted to administrators.
+- Both client-side and server-side validation are present.
+- `.env` and `node_modules` are excluded from Git.
+
+---
+
+## Testing
+
+The backend includes `test_complete_auth_suite.js`. Run it only after MySQL and the backend are configured.
+
+Before running tests, start the backend:
+
+```powershell
+cd D:\E-waste\backend
+npm start
+```
+
+In another terminal, run:
+
+```powershell
+node test_complete_auth_suite.js
+```
+
+Build and lint the frontend:
+
+```powershell
+cd D:\E-waste\frontend
+npm run build
+npm run lint
+```
+
+Use MySQL Workbench or Postman to verify database persistence and protected API responses.
+
+---
+
+## Troubleshooting
+
+### Backend cannot connect to MySQL
+
+- Confirm MySQL Server is running.
+- Confirm `DB_HOST`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` in `backend/.env`.
+- Run both database SQL scripts.
+- Ensure the MySQL user has permission to create and modify tables.
+
+### Port already in use
+
+Change `PORT=5000` in `backend/.env`, then update `API_URL` and `AUTH_URL` in `frontend/src/App.jsx` and the auth pages.
+
+### CORS error
+
+The backend accepts local origins on `localhost` and `127.0.0.1`. Use an allowed local frontend URL and ensure CORS middleware remains enabled.
+
+### Login or session fails
+
+- Confirm `JWT_SECRET` is set.
+- Clear `ecocycle_token` and `ecocycle_user` from browser local storage.
+- Restart the backend after modifying `.env`.
+- Confirm the administrator credentials exactly match `.env`.
+
+### Database migration is repeated
+
+The authentication migration checks for existing tables, columns, and indexes before creating them. It is designed to be safely rerunnable.
+
+---
+
+## Viva Concepts
+
+### What is REST?
+
+REST is an architectural style for network applications. EcoCycle uses standard HTTP methods: `GET` to read, `POST` to create, `PUT` to update, and `DELETE` to remove resources.
+
+### What is MVC?
+
+MVC separates responsibilities:
+
+- **Model:** database operations
+- **View:** React user interface
+- **Controller:** request validation and business logic
+
+### What is a JWT?
+
+A JWT is a signed, compact token used to authenticate a user across HTTP requests. EcoCycle stores it in browser local storage and sends it in the `Authorization` header.
+
+### Why use bcrypt?
+
+Plain-text passwords should never be stored. bcrypt creates a one-way password hash and includes salt, making dictionary and brute-force attacks more difficult.
+
+### What is a prepared statement?
+
+A prepared statement keeps SQL code separate from parameter values. EcoCycle uses `?` placeholders, so submitted values are treated as data rather than executable SQL.
+
+### What is a connection pool?
+
+A connection pool maintains reusable MySQL connections. This avoids creating and closing a new connection for every API request.
+
+### What is role-based access control?
+
+Role-based access control gives different privileges to users according to their role. Citizens manage their own requests, while administrators manage all requests and can delete records.
+
+### Why use React state?
+
+React state stores dynamic UI data and automatically re-renders components when values change. EcoCycle lifts shared request and authentication state to `App.jsx`.
+
+### What is CORS?
+
+CORS is a browser security policy that controls whether one origin may call another. EcoCycle enables local frontend origins to access the Express backend.
+
+---
+
+## Documentation
+
+- [Viva Guide](D:/E-waste/VIVA_GUIDE.md)
+- [MySQL Commands Viva Guide](D:/E-waste/MYSQL_COMMANDS_VIVA.md)
+- [Project Report](D:/E-waste/EcoCycle_Project_Report.md)
