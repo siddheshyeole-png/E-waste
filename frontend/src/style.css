@@ -2816,7 +2816,7 @@ button, input, select, textarea {
   }
 
   .mobile-nav-menu {
-    display: flex;
+    display: flex; 
   }
 
   .hero-title {
